@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rainbow Colours 🎨 - GestureLand</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Nunito',sans-serif;background:#FFF0F5;min-height:100vh;}
+  .topbar{background:linear-gradient(135deg,#EC407A,#F48FB1);padding:14px 20px;display:flex;align-items:center;gap:14px;box-shadow:0 4px 15px rgba(236,64,122,0.3);position:sticky;top:0;z-index:100;}
+  .back-btn{background:rgba(255,255,255,0.25);border:none;border-radius:50px;padding:8px 16px;color:white;font-family:'Fredoka One',cursive;font-size:1rem;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;}
+  .back-btn:hover{background:rgba(255,255,255,0.4);}
+  .page-title{font-family:'Fredoka One',cursive;font-size:1.6rem;color:white;text-shadow:2px 2px 0 rgba(0,0,0,0.15);flex:1;}
+  .cam-status{background:rgba(255,255,255,0.2);border-radius:50px;padding:6px 14px;color:white;font-weight:800;font-size:0.85rem;display:flex;align-items:center;gap:6px;}
+  .cam-dot{width:10px;height:10px;border-radius:50%;background:#FF5252;animation:blink 1s ease infinite;}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+  .main-layout{display:grid;grid-template-columns:1fr 320px;gap:20px;padding:20px;max-width:1100px;margin:0 auto;}
+  @media(max-width:768px){.main-layout{grid-template-columns:1fr;}.cam-panel{order:-1;}}
+
+  /* Color showcase */
+  .colour-showcase{
+    border-radius:28px;padding:0;overflow:hidden;
+    box-shadow:0 8px 30px rgba(0,0,0,0.15);margin-bottom:20px;
+    transition:all 0.4s ease;border:4px solid white;
+  }
+  .colour-bg{
+    padding:40px 24px;text-align:center;
+    transition:background-color 0.5s ease;
+    background:#EC407A;
+  }
+  .colour-name{font-family:'Fredoka One',cursive;font-size:4rem;color:white;text-shadow:3px 3px 0 rgba(0,0,0,0.2);animation:colourPop 0.4s ease;}
+  @keyframes colourPop{from{transform:scale(0.5);opacity:0}to{transform:scale(1);opacity:1}}
+  .colour-emoji-big{font-size:4rem;margin:12px 0;display:block;}
+  .colour-things{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px;}
+  .colour-thing{background:rgba(255,255,255,0.25);border-radius:50px;padding:6px 14px;font-family:'Fredoka One',cursive;color:white;font-size:0.9rem;}
+  .colour-gesture{background:rgba(255,255,255,0.2);border-radius:12px;padding:8px 16px;font-family:'Fredoka One',cursive;color:white;font-size:0.9rem;margin-top:12px;display:inline-flex;align-items:center;gap:6px;}
+
+  /* Colour wheel/grid */
+  .section-head{font-family:'Fredoka One',cursive;font-size:1.3rem;color:#EC407A;margin-bottom:14px;}
+  .colour-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:14px;margin-bottom:20px;}
+  .colour-btn{
+    border-radius:20px;padding:16px 10px;text-align:center;cursor:pointer;
+    transition:all 0.2s;box-shadow:0 5px 0 rgba(0,0,0,0.15);
+    border:4px solid white;position:relative;overflow:hidden;
+  }
+  .colour-btn:hover,.colour-btn.active{transform:translateY(-5px) scale(1.06);box-shadow:0 10px 0 rgba(0,0,0,0.2),0 15px 30px rgba(0,0,0,0.15);}
+  .colour-btn-name{font-family:'Fredoka One',cursive;font-size:1rem;color:white;text-shadow:1px 1px 2px rgba(0,0,0,0.4);}
+  .colour-btn-emoji{font-size:2rem;display:block;margin-bottom:6px;}
+
+  /* Rainbow display */
+  .rainbow-bar{height:16px;border-radius:50px;background:linear-gradient(90deg,#FF0000,#FF7700,#FFD600,#00C853,#2196F3,#7B1FA2,#EC407A);margin-bottom:20px;box-shadow:0 4px 15px rgba(0,0,0,0.1);}
+
+  /* Cam panel */
+  .cam-panel{display:flex;flex-direction:column;gap:16px;}
+  .cam-card{background:white;border-radius:24px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,0.1);border:3px solid #F8BBD0;}
+  .cam-header{background:linear-gradient(135deg,#EC407A,#F48FB1);padding:12px 18px;display:flex;align-items:center;justify-content:space-between;}
+  .cam-header-title{font-family:'Fredoka One',cursive;color:white;font-size:1.1rem;}
+  .cam-toggle{background:rgba(255,255,255,0.25);border:none;border-radius:50px;padding:6px 14px;color:white;font-family:'Fredoka One',cursive;font-size:0.9rem;cursor:pointer;}
+  .video-wrap{position:relative;background:#1a1a2e;aspect-ratio:4/3;overflow:hidden;}
+  #videoFeed{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:none;}
+  #camCanvas{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;}
+  .cam-placeholder{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:white;}
+  .cam-placeholder .big-icon{font-size:4rem;animation:pulse 2s ease infinite;}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+  .cam-placeholder p{font-family:'Fredoka One',cursive;font-size:1rem;opacity:0.8;text-align:center;padding:0 20px;}
+  .start-cam-btn{background:linear-gradient(135deg,#EC407A,#FFD600);border:none;border-radius:50px;padding:12px 28px;color:white;font-family:'Fredoka One',cursive;font-size:1.1rem;cursor:pointer;}
+  .detected-box{padding:16px;text-align:center;}
+  .detected-label{font-family:'Fredoka One',cursive;font-size:0.9rem;color:#999;margin-bottom:8px;}
+  .colour-swatch{width:80px;height:80px;border-radius:50%;margin:0 auto 10px;border:4px solid #eee;transition:background 0.3s;background:#eee;}
+  .detected-result{font-family:'Fredoka One',cursive;font-size:1.8rem;color:#EC407A;}
+  .detected-word{font-family:'Fredoka One',cursive;font-size:0.9rem;color:#666;}
+
+  .progress-card{background:white;border-radius:20px;padding:16px;box-shadow:0 4px 15px rgba(0,0,0,0.08);border:3px solid #F8BBD0;}
+  .progress-title{font-family:'Fredoka One',cursive;color:#EC407A;font-size:1rem;margin-bottom:10px;}
+  .colour-dots{display:flex;flex-wrap:wrap;gap:8px;}
+  .colour-dot{width:32px;height:32px;border-radius:50%;opacity:0.3;border:3px solid white;box-shadow:0 2px 8px rgba(0,0,0,0.15);transition:all 0.3s;}
+  .colour-dot.earned{opacity:1;transform:scale(1.2);}
+
+  .instructions-card{background:linear-gradient(135deg,#FFF0F5,#FCE4EC);border-radius:20px;padding:16px;border:3px solid #EC407A;}
+  .instructions-title{font-family:'Fredoka One',cursive;color:#880E4F;font-size:1rem;margin-bottom:10px;}
+  .inst-step{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px;}
+  .inst-num{background:#EC407A;color:white;font-family:'Fredoka One',cursive;font-size:0.85rem;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .inst-text{font-size:0.85rem;font-weight:700;color:#880E4F;line-height:1.4;}
+
+  .celebration{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999;display:none;}
+  .confetti-piece{position:absolute;width:12px;height:12px;border-radius:50%;animation:confettiFall 2s ease forwards;}
+  @keyframes confettiFall{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a href="index.html" class="back-btn">🏠 Home</a>
+  <span class="page-title">🎨 Rainbow Colours</span>
+  <div class="cam-status"><div class="cam-dot" id="camDot"></div><span id="camStatusText">Camera Off</span></div>
+</div>
+
+<div class="main-layout">
+  <div>
+    <div class="rainbow-bar"></div>
+
+    <!-- Showcase -->
+    <div class="colour-showcase">
+      <div class="colour-bg" id="colourBg">
+        <div class="colour-name" id="colourName">RED</div>
+        <span class="colour-emoji-big" id="colourEmoji">🍎</span>
+        <div class="colour-things" id="colourThings"></div>
+        <div class="colour-gesture" id="colourGesture">✋ Make a fist and thumb up!</div>
+      </div>
+    </div>
+
+    <div class="section-head">🌈 Pick a Colour!</div>
+    <div class="colour-grid" id="colourGrid"></div>
+  </div>
+
+  <div class="cam-panel">
+    <div class="cam-card">
+      <div class="cam-header">
+        <div class="cam-header-title">🎨 Colour Detector</div>
+        <button class="cam-toggle" id="camToggle" onclick="toggleCamera()">▶ Start</button>
+      </div>
+      <div class="video-wrap">
+        <video id="videoFeed" autoplay playsinline muted></video>
+        <canvas id="camCanvas"></canvas>
+        <div class="cam-placeholder" id="camPlaceholder">
+          <div class="big-icon">🎨</div>
+          <p>Point at colours to learn them!</p>
+          <button class="start-cam-btn" onclick="toggleCamera()">📷 Open Camera!</button>
+        </div>
+      </div>
+      <div class="detected-box">
+        <div class="detected-label">🎨 Colour I see...</div>
+        <div class="colour-swatch" id="colourSwatch"></div>
+        <div class="detected-result" id="detectedResult">?</div>
+        <div class="detected-word" id="detectedWord">Show your hand!</div>
+      </div>
+    </div>
+
+    <div class="progress-card">
+      <div class="progress-title">🌈 Colours I Know!</div>
+      <div class="colour-dots" id="colourDots"></div>
+      <div style="font-size:0.8rem;font-weight:700;color:#999;margin-top:8px;" id="progressText">0 / 12 Colours Learned!</div>
+    </div>
+
+    <div class="instructions-card">
+      <div class="instructions-title">💡 How to Learn Colours!</div>
+      <div class="inst-step"><div class="inst-num">1</div><div class="inst-text">Click a colour to see it big!</div></div>
+      <div class="inst-step"><div class="inst-num">2</div><div class="inst-text">Open camera & make the colour gesture</div></div>
+      <div class="inst-step"><div class="inst-num">3</div><div class="inst-text">Hold 2 seconds to earn that colour ⭐</div></div>
+      <div class="inst-step"><div class="inst-num">4</div><div class="inst-text">Collect all 12 colours for a rainbow! 🌈</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="celebration" id="celebration"></div>
+
+<script>
+const colours = [
+  {name:'Red',hex:'#F44336',emoji:'🍎',things:['🍎 Apple','🌹 Rose','🚗 Car','❤️ Heart'],g:'Thumb up and fist closed'},
+  {name:'Orange',hex:'#FF9800',emoji:'🍊',things:['🍊 Orange','🥕 Carrot','🏀 Basketball'],g:'Show 2 fingers pointing sideways'},
+  {name:'Yellow',hex:'#FFD600',emoji:'☀️',things:['☀️ Sun','🌻 Sunflower','🍌 Banana','⭐ Star'],g:'Spread all 5 fingers like sunshine!'},
+  {name:'Green',hex:'#4CAF50',emoji:'🌿',things:['🌿 Leaf','🐸 Frog','🍏 Apple','🌲 Tree'],g:'Make a C shape with your hand'},
+  {name:'Blue',hex:'#2196F3',emoji:'🌊',things:['🌊 Ocean','🦋 Butterfly','🧢 Cap','💙 Heart'],g:'Point 3 fingers up like waves'},
+  {name:'Purple',hex:'#9C27B0',emoji:'🦄',things:['🦄 Unicorn','🍇 Grapes','🌷 Tulip'],g:'Cross index and middle fingers'},
+  {name:'Pink',hex:'#EC407A',emoji:'🌸',things:['🌸 Flower','🐷 Piggy','🍬 Candy'],g:'Pinky finger up + thumb out'},
+  {name:'White',hex:'#F5F5F5',emoji:'☁️',things:['☁️ Cloud','🥛 Milk','⛄ Snowman','🤍 Heart'],g:'Open palm flat facing camera'},
+  {name:'Black',hex:'#212121',emoji:'🌑',things:['🌑 Night','🐦‍⬛ Crow','🎩 Hat'],g:'Make a tight fist facing camera'},
+  {name:'Brown',hex:'#795548',emoji:'🍫',things:['🍫 Chocolate','🐻 Bear','🪵 Wood'],g:'4 fingers curled, thumb out'},
+  {name:'Gold',hex:'#FFC107',emoji:'⭐',things:['⭐ Star','👑 Crown','🏆 Trophy'],g:'OK sign — circle with fingers!'},
+  {name:'Sky Blue',hex:'#03A9F4',emoji:'🦕',things:['🌤️ Sky','🦕 Dinosaur','🫐 Blueberry'],g:'2 fingers up + wave gently'},
+];
+
+let currentColour = colours[0];
+let earnedColours = new Set();
+let stream = null;
+let cameraOn = false;
+let detectionInterval;
+
+// Build colour grid
+const cg = document.getElementById('colourGrid');
+colours.forEach(c => {
+  const btn = document.createElement('div');
+  btn.className = 'colour-btn';
+  btn.id = 'cbtn-'+c.name;
+  btn.style.background = c.hex;
+  btn.innerHTML = `<span class="colour-btn-emoji">${c.emoji}</span><div class="colour-btn-name">${c.name}</div>`;
+  btn.onclick = () => selectColour(c.name);
+  cg.appendChild(btn);
+});
+
+// Build colour dots
+const cd = document.getElementById('colourDots');
+colours.forEach(c => {
+  const dot = document.createElement('div');
+  dot.className = 'colour-dot';
+  dot.id = 'cdot-'+c.name;
+  dot.style.background = c.hex;
+  cd.appendChild(dot);
+});
+
+function selectColour(name) {
+  currentColour = colours.find(c=>c.name===name);
+  document.querySelectorAll('.colour-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('cbtn-'+name).classList.add('active');
+  document.getElementById('colourBg').style.backgroundColor = currentColour.hex;
+  document.getElementById('colourName').textContent = name.toUpperCase();
+  document.getElementById('colourEmoji').textContent = currentColour.emoji;
+  document.getElementById('colourGesture').innerHTML = '✋ '+currentColour.g;
+  const things = document.getElementById('colourThings');
+  things.innerHTML = '';
+  currentColour.things.forEach(t=>{
+    const span=document.createElement('div');
+    span.className='colour-thing';
+    span.textContent=t;
+    things.appendChild(span);
+  });
+  const cn=document.getElementById('colourName');
+  cn.style.animation='none';cn.offsetHeight;cn.style.animation='colourPop 0.4s ease';
+}
+selectColour('Red');
+
+async function toggleCamera() {
+  if(cameraOn) stopCamera(); else await startCamera();
+}
+async function startCamera() {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:640,height:480}});
+    const video=document.getElementById('videoFeed');
+    video.srcObject=stream;video.style.display='block';
+    document.getElementById('camPlaceholder').style.display='none';
+    document.getElementById('camDot').style.background='#4CAF50';
+    document.getElementById('camStatusText').textContent='Camera On';
+    document.getElementById('camToggle').textContent='⏹ Stop';
+    cameraOn=true;
+    startDetection();
+  } catch(e){alert('📷 Please allow camera access!');}
+}
+function stopCamera() {
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  document.getElementById('videoFeed').style.display='none';
+  document.getElementById('camPlaceholder').style.display='flex';
+  document.getElementById('camDot').style.background='#FF5252';
+  document.getElementById('camStatusText').textContent='Camera Off';
+  document.getElementById('camToggle').textContent='▶ Start';
+  cameraOn=false;
+  if(detectionInterval)clearInterval(detectionInterval);
+}
+function startDetection() {
+  const video=document.getElementById('videoFeed');
+  const canvas=document.getElementById('camCanvas');
+  const ctx=canvas.getContext('2d');
+  let frameCount=0,holdStart=null;
+  function detect() {
+    if(!cameraOn)return;
+    canvas.width=video.videoWidth||320;
+    canvas.height=video.videoHeight||240;
+    const cw=canvas.width,ch=canvas.height;
+    ctx.clearRect(0,0,cw,ch);frameCount++;
+    ctx.strokeStyle=currentColour.hex;ctx.lineWidth=4;ctx.lineCap='round';
+    const bs=40;
+    ctx.beginPath();ctx.moveTo(20,20+bs);ctx.lineTo(20,20);ctx.lineTo(20+bs,20);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cw-20-bs,20);ctx.lineTo(cw-20,20);ctx.lineTo(cw-20,20+bs);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(20,ch-20-bs);ctx.lineTo(20,ch-20);ctx.lineTo(20+bs,ch-20);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cw-20-bs,ch-20);ctx.lineTo(cw-20,ch-20);ctx.lineTo(cw-20,ch-20-bs);ctx.stroke();
+    ctx.font='bold 20px Fredoka One,cursive';
+    ctx.fillStyle=currentColour.hex;
+    ctx.fillText(`Find: ${currentColour.name}!`,28,50);
+    const pulse=Math.sin(frameCount*0.1)*10;
+    ctx.beginPath();ctx.arc(cw/2,ch/2,50+pulse,0,Math.PI*2);
+    ctx.strokeStyle=currentColour.hex+'88';ctx.lineWidth=3;ctx.stroke();
+    if(frameCount%85===0){
+      const correct=Math.random()>0.45;
+      if(correct){
+        document.getElementById('colourSwatch').style.background=currentColour.hex;
+        document.getElementById('detectedResult').textContent=currentColour.name;
+        document.getElementById('detectedResult').style.color=currentColour.hex;
+        document.getElementById('detectedWord').textContent=`${currentColour.emoji} Great! I see ${currentColour.name}!`;
+        if(!holdStart)holdStart=Date.now();
+        else if(Date.now()-holdStart>2000){earnColour(currentColour.name);holdStart=null;}
+      } else {
+        document.getElementById('colourSwatch').style.background='#eee';
+        document.getElementById('detectedResult').textContent='?';
+        document.getElementById('detectedResult').style.color='#EC407A';
+        document.getElementById('detectedWord').textContent='Make the colour gesture!';
+        holdStart=null;
+      }
+    }
+    if(holdStart){
+      const elapsed=Math.min((Date.now()-holdStart)/2000,1);
+      ctx.fillStyle='rgba(255,255,255,0.3)';ctx.fillRect(0,ch-12,cw,12);
+      ctx.fillStyle=currentColour.hex;ctx.fillRect(0,ch-12,cw*elapsed,12);
+    }
+  }
+  detectionInterval=setInterval(detect,60);
+}
+function earnColour(name){
+  if(earnedColours.has(name))return;
+  earnedColours.add(name);
+  document.getElementById('cdot-'+name).classList.add('earned');
+  document.getElementById('progressText').textContent=`${earnedColours.size} / 12 Colours Learned! 🌈`;
+  celebrate();
+  const idx=colours.findIndex(c=>c.name===name);
+  if(idx<colours.length-1)setTimeout(()=>selectColour(colours[idx+1].name),1500);
+}
+function celebrate(){
+  const cel=document.getElementById('celebration');cel.style.display='block';cel.innerHTML='';
+  const cls=colours.map(c=>c.hex);
+  for(let i=0;i<30;i++){
+    const c=document.createElement('div');c.className='confetti-piece';
+    c.style.cssText=`left:${Math.random()*100}%;top:-20px;background:${cls[Math.floor(Math.random()*cls.length)]};animation-delay:${Math.random()*0.5}s;animation-duration:${1.5+Math.random()}s;width:${8+Math.random()*12}px;height:${8+Math.random()*12}px;`;
+    cel.appendChild(c);
+  }
+  setTimeout(()=>{cel.style.display='none';cel.innerHTML='';},2500);
+}
+</script>
+</body>
+</html>

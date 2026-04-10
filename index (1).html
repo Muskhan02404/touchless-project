@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GestureLand 🌟 - Learn with Your Hands!</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky: #4FC3F7;
+    --sun: #FFD600;
+    --grass: #66BB6A;
+    --coral: #FF7043;
+    --purple: #AB47BC;
+    --pink: #EC407A;
+    --mint: #26C6DA;
+    --white: #FFFDE7;
+    --cloud: #FFFFFF;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: linear-gradient(180deg, #87CEEB 0%, #B0E0FF 40%, #90EE90 70%, #5DBB63 100%);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated clouds */
+  .clouds {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 220px;
+    pointer-events: none; z-index: 0;
+    overflow: hidden;
+  }
+  .cloud {
+    position: absolute;
+    background: white;
+    border-radius: 50px;
+    opacity: 0.9;
+    animation: floatCloud linear infinite;
+  }
+  .cloud::before, .cloud::after {
+    content: '';
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+  }
+  .c1 { width:120px;height:40px;top:30px;animation-duration:18s;animation-delay:-3s; }
+  .c1::before{width:60px;height:60px;top:-30px;left:15px;}
+  .c1::after{width:40px;height:40px;top:-20px;left:50px;}
+  .c2 { width:90px;height:30px;top:70px;animation-duration:22s;animation-delay:-8s; }
+  .c2::before{width:45px;height:45px;top:-22px;left:10px;}
+  .c2::after{width:30px;height:30px;top:-15px;left:40px;}
+  .c3 { width:150px;height:50px;top:20px;animation-duration:15s;animation-delay:-12s; }
+  .c3::before{width:70px;height:70px;top:-35px;left:20px;}
+  .c3::after{width:50px;height:50px;top:-25px;left:65px;}
+  @keyframes floatCloud {
+    from { transform: translateX(-200px); }
+    to { transform: translateX(110vw); }
+  }
+
+  /* Animated grass/flowers at bottom */
+  .ground {
+    position: fixed;
+    bottom: 0; left: 0; width: 100%; height: 80px;
+    background: linear-gradient(180deg, #5DBB63, #388E3C);
+    z-index: 0;
+  }
+  .flower {
+    position: absolute;
+    bottom: 60px;
+    font-size: 2rem;
+    animation: sway 2s ease-in-out infinite alternate;
+  }
+  @keyframes sway {
+    from { transform: rotate(-8deg); }
+    to { transform: rotate(8deg); }
+  }
+
+  /* Header */
+  header {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    padding: 40px 20px 10px;
+  }
+
+  .logo-wrap {
+    display: inline-block;
+    animation: bounceIn 0.8s ease;
+  }
+  @keyframes bounceIn {
+    0% { transform: scale(0) rotate(-10deg); opacity:0; }
+    60% { transform: scale(1.15) rotate(3deg); opacity:1; }
+    100% { transform: scale(1) rotate(0); }
+  }
+
+  .logo-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(2.5rem, 8vw, 5rem);
+    color: #fff;
+    text-shadow: 4px 4px 0 #FF7043, 8px 8px 0 rgba(0,0,0,0.15);
+    letter-spacing: 2px;
+    display: block;
+  }
+
+  .logo-emoji {
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    display: inline-block;
+    animation: spin 3s ease-in-out infinite;
+    margin: 0 10px;
+  }
+  @keyframes spin {
+    0%,100% { transform: rotate(0) scale(1); }
+    50% { transform: rotate(15deg) scale(1.2); }
+  }
+
+  .subtitle {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(1rem, 3vw, 1.5rem);
+    color: #FFF9C4;
+    margin-top: 8px;
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+    letter-spacing: 1px;
+  }
+
+  /* Character mascot */
+  .mascot {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    margin: 10px 0 0;
+  }
+  .mascot-char {
+    font-size: 5rem;
+    display: inline-block;
+    animation: mascotBounce 1.5s ease-in-out infinite;
+    filter: drop-shadow(0 8px 16px rgba(0,0,0,0.2));
+  }
+  @keyframes mascotBounce {
+    0%,100% { transform: translateY(0) rotate(0); }
+    50% { transform: translateY(-15px) rotate(5deg); }
+  }
+  .speech-bubble {
+    display: inline-block;
+    background: white;
+    border-radius: 20px;
+    padding: 10px 18px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    color: #E91E63;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    position: relative;
+    margin-bottom: 8px;
+    animation: fadeInPop 1s ease 0.5s both;
+  }
+  .speech-bubble::after {
+    content: '';
+    position: absolute;
+    bottom: -12px; left: 50%;
+    transform: translateX(-50%);
+    border: 12px solid transparent;
+    border-top-color: white;
+    border-bottom: 0;
+  }
+  @keyframes fadeInPop {
+    from { opacity:0; transform: scale(0.8); }
+    to { opacity:1; transform: scale(1); }
+  }
+
+  /* Section cards */
+  .sections-title {
+    text-align: center;
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(1.3rem, 4vw, 2rem);
+    color: white;
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+    margin: 20px 0 16px;
+    position: relative;
+    z-index: 10;
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 20px;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 20px 120px;
+    position: relative;
+    z-index: 10;
+  }
+
+  .card {
+    background: white;
+    border-radius: 24px;
+    padding: 28px 16px 22px;
+    text-align: center;
+    cursor: pointer;
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 6px 0 rgba(0,0,0,0.12), 0 12px 30px rgba(0,0,0,0.1);
+    transition: transform 0.18s, box-shadow 0.18s;
+    animation: cardPop 0.5s ease both;
+  }
+  .card:nth-child(1){animation-delay:0.1s;}
+  .card:nth-child(2){animation-delay:0.2s;}
+  .card:nth-child(3){animation-delay:0.3s;}
+  .card:nth-child(4){animation-delay:0.4s;}
+  .card:nth-child(5){animation-delay:0.5s;}
+  .card:nth-child(6){animation-delay:0.6s;}
+  @keyframes cardPop {
+    from { opacity:0; transform: translateY(30px) scale(0.9); }
+    to { opacity:1; transform: translateY(0) scale(1); }
+  }
+  .card:hover, .card:active {
+    transform: translateY(-6px) scale(1.04);
+    box-shadow: 0 12px 0 rgba(0,0,0,0.12), 0 20px 40px rgba(0,0,0,0.15);
+  }
+
+  .card-emoji {
+    font-size: 3.5rem;
+    display: block;
+    animation: wobble 3s ease-in-out infinite;
+    line-height: 1;
+  }
+  @keyframes wobble {
+    0%,100% { transform: rotate(0); }
+    25% { transform: rotate(-8deg); }
+    75% { transform: rotate(8deg); }
+  }
+  .card:nth-child(even) .card-emoji { animation-delay: -1.5s; }
+
+  .card-label {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.2rem;
+    color: #333;
+    line-height: 1.2;
+  }
+
+  .card-desc {
+    font-size: 0.78rem;
+    color: #888;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .card-badge {
+    display: inline-block;
+    border-radius: 50px;
+    padding: 4px 14px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 0.75rem;
+    color: white;
+    margin-top: 4px;
+  }
+
+  /* Card accent colors */
+  .card-alpha { border-top: 6px solid #FF7043; }
+  .card-alpha .card-badge { background: #FF7043; }
+  .card-num   { border-top: 6px solid #AB47BC; }
+  .card-num   .card-badge { background: #AB47BC; }
+  .card-color { border-top: 6px solid #EC407A; }
+  .card-color .card-badge { background: #EC407A; }
+  .card-shape { border-top: 6px solid #26C6DA; }
+  .card-shape .card-badge { background: #26C6DA; }
+  .card-game  { border-top: 6px solid #FFD600; }
+  .card-game  .card-badge { background: #FFA000; }
+  .card-draw  { border-top: 6px solid #66BB6A; }
+  .card-draw  .card-badge { background: #388E3C; }
+
+  /* Stars decoration */
+  .stars {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+  }
+  .star {
+    position: absolute;
+    font-size: 1.2rem;
+    opacity: 0;
+    animation: twinkle 4s ease-in-out infinite;
+  }
+  @keyframes twinkle {
+    0%,100% { opacity:0; transform: scale(0.5); }
+    50% { opacity:0.7; transform: scale(1.2); }
+  }
+
+  /* Footer note */
+  .footer-note {
+    position: fixed;
+    bottom: 90px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255,255,255,0.9);
+    border-radius: 50px;
+    padding: 8px 20px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 0.9rem;
+    color: #388E3C;
+    z-index: 20;
+    white-space: nowrap;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  }
+</style>
+</head>
+<body>
+
+<!-- Animated Clouds -->
+<div class="clouds">
+  <div class="cloud c1" style="left:-200px"></div>
+  <div class="cloud c2" style="left:30%"></div>
+  <div class="cloud c3" style="left:60%"></div>
+</div>
+
+<!-- Twinkling Stars -->
+<div class="stars" id="stars"></div>
+
+<!-- Ground & Flowers -->
+<div class="ground"></div>
+<div class="flower" style="left:5%;animation-delay:0s">🌸</div>
+<div class="flower" style="left:12%;animation-delay:0.3s">🌻</div>
+<div class="flower" style="left:22%;animation-delay:0.6s">🌺</div>
+<div class="flower" style="left:35%;animation-delay:0.2s">🌼</div>
+<div class="flower" style="left:50%;animation-delay:0.8s">🌷</div>
+<div class="flower" style="left:63%;animation-delay:0.4s">🌸</div>
+<div class="flower" style="left:75%;animation-delay:0.1s">🌻</div>
+<div class="flower" style="left:85%;animation-delay:0.7s">🌺</div>
+<div class="flower" style="left:93%;animation-delay:0.5s">🌼</div>
+
+<!-- Header -->
+<header>
+  <div class="logo-wrap">
+    <span class="logo-title">
+      <span class="logo-emoji">🖐️</span>
+      GestureLand
+      <span class="logo-emoji">⭐</span>
+    </span>
+    <div class="subtitle">✨ Learn with Your Hands! ✨</div>
+  </div>
+</header>
+
+<!-- Mascot -->
+<div class="mascot">
+  <div class="speech-bubble">Hi friend! Choose what to learn today! 🎉</div>
+  <div class="mascot-char">🦊</div>
+</div>
+
+<!-- Section Title -->
+<p class="sections-title">🌈 Pick Your Adventure! 🌈</p>
+
+<!-- Cards Grid -->
+<div class="cards-grid">
+
+  <a href="alphabets.html" class="card card-alpha">
+    <span class="card-emoji">🔤</span>
+    <span class="card-label">ABC<br>Alphabets</span>
+    <span class="card-desc">Learn A to Z with<br>finger gestures!</span>
+    <span class="card-badge">26 Letters</span>
+  </a>
+
+  <a href="numbers.html" class="card card-num">
+    <span class="card-emoji">🔢</span>
+    <span class="card-label">1-2-3<br>Numbers</span>
+    <span class="card-desc">Count fingers,<br>learn numbers!</span>
+    <span class="card-badge">0 to 10</span>
+  </a>
+
+  <a href="colours.html" class="card card-color">
+    <span class="card-emoji">🎨</span>
+    <span class="card-label">Rainbow<br>Colours</span>
+    <span class="card-desc">Point & discover<br>amazing colours!</span>
+    <span class="card-badge">12 Colours</span>
+  </a>
+
+  <a href="shapes.html" class="card card-shape">
+    <span class="card-emoji">🔷</span>
+    <span class="card-label">Fun<br>Shapes</span>
+    <span class="card-desc">Trace shapes with<br>your finger!</span>
+    <span class="card-badge">8 Shapes</span>
+  </a>
+
+  <a href="game.html" class="card card-game">
+    <span class="card-emoji">🎮</span>
+    <span class="card-label">Gesture<br>Games</span>
+    <span class="card-desc">Play fun games<br>using gestures!</span>
+    <span class="card-badge">Mini Games</span>
+  </a>
+
+  <a href="draw.html" class="card card-draw">
+    <span class="card-emoji">✏️</span>
+    <span class="card-label">Magic<br>Drawing</span>
+    <span class="card-desc">Draw with your<br>finger in the air!</span>
+    <span class="card-badge">Draw & Create</span>
+  </a>
+
+</div>
+
+<div class="footer-note">📷 Uses your camera · No sign language · Just fun gestures!</div>
+
+<script>
+// Generate twinkling stars
+const starsEl = document.getElementById('stars');
+const starEmojis = ['⭐','🌟','✨','💫'];
+for(let i=0;i<18;i++){
+  const s = document.createElement('div');
+  s.className = 'star';
+  s.textContent = starEmojis[Math.floor(Math.random()*starEmojis.length)];
+  s.style.left = Math.random()*100+'%';
+  s.style.top = Math.random()*60+'%';
+  s.style.animationDelay = (Math.random()*4)+'s';
+  s.style.fontSize = (0.8+Math.random()*1.2)+'rem';
+  starsEl.appendChild(s);
+}
+
+// Add happy click sounds (visual feedback)
+document.querySelectorAll('.card').forEach(card => {
+  card.addEventListener('click', function(e) {
+    const burst = document.createElement('div');
+    burst.style.cssText = `position:fixed;left:${e.clientX-40}px;top:${e.clientY-40}px;font-size:3rem;pointer-events:none;z-index:999;animation:burstAnim 0.6s ease forwards;`;
+    burst.textContent = ['🎉','⭐','✨','🌟'][Math.floor(Math.random()*4)];
+    document.body.appendChild(burst);
+    setTimeout(()=>burst.remove(), 700);
+  });
+});
+
+const style = document.createElement('style');
+style.textContent = '@keyframes burstAnim{from{opacity:1;transform:scale(0.5)}to{opacity:0;transform:scale(2) translateY(-40px)}}';
+document.head.appendChild(style);
+</script>
+</body>
+</html>

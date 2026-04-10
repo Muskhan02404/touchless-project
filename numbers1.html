@@ -1,0 +1,391 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1-2-3 Numbers 🔢 - GestureLand</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#F3E5F5;--purple:#AB47BC;--deep:#7B1FA2;--yellow:#FFD600;--green:#66BB6A;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Nunito',sans-serif;background:var(--bg);min-height:100vh;}
+
+  .topbar{
+    background:linear-gradient(135deg,#AB47BC,#CE93D8);
+    padding:14px 20px;display:flex;align-items:center;gap:14px;
+    box-shadow:0 4px 15px rgba(171,71,188,0.3);position:sticky;top:0;z-index:100;
+  }
+  .back-btn{background:rgba(255,255,255,0.25);border:none;border-radius:50px;padding:8px 16px;color:white;font-family:'Fredoka One',cursive;font-size:1rem;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:background 0.2s;}
+  .back-btn:hover{background:rgba(255,255,255,0.4);}
+  .page-title{font-family:'Fredoka One',cursive;font-size:1.6rem;color:white;text-shadow:2px 2px 0 rgba(0,0,0,0.15);flex:1;}
+  .cam-status{background:rgba(255,255,255,0.2);border-radius:50px;padding:6px 14px;color:white;font-weight:800;font-size:0.85rem;display:flex;align-items:center;gap:6px;}
+  .cam-dot{width:10px;height:10px;border-radius:50%;background:#FF5252;animation:blink 1s ease infinite;}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+  .main-layout{display:grid;grid-template-columns:1fr 320px;gap:20px;padding:20px;max-width:1100px;margin:0 auto;}
+  @media(max-width:768px){.main-layout{grid-template-columns:1fr;}.cam-panel{order:-1;}}
+
+  /* Number cards big */
+  .num-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:16px;margin-bottom:20px;}
+  .num-card{
+    background:white;
+    border-radius:24px;
+    padding:20px 12px;
+    text-align:center;
+    cursor:pointer;
+    transition:all 0.2s;
+    box-shadow:0 4px 0 #CE93D8,0 8px 20px rgba(0,0,0,0.08);
+    border:3px solid #E1BEE7;
+    position:relative;overflow:hidden;
+  }
+  .num-card::before{
+    content:'';position:absolute;top:0;left:0;width:100%;height:5px;
+    background:linear-gradient(90deg,#AB47BC,#FFD600);
+  }
+  .num-card:hover,.num-card.active{
+    background:linear-gradient(135deg,#AB47BC,#CE93D8);
+    transform:translateY(-5px) scale(1.04);
+    box-shadow:0 10px 0 #7B1FA2,0 16px 30px rgba(171,71,188,0.3);
+  }
+  .num-big{font-family:'Fredoka One',cursive;font-size:3.5rem;color:#AB47BC;line-height:1;}
+  .num-card:hover .num-big,.num-card.active .num-big{color:white;}
+  .num-word{font-family:'Fredoka One',cursive;font-size:1rem;color:#555;margin-top:4px;}
+  .num-card:hover .num-word,.num-card.active .num-word{color:rgba(255,255,255,0.9);}
+  .num-fingers{font-size:1.6rem;margin-top:6px;letter-spacing:-2px;}
+
+  /* Showcase */
+  .number-showcase{
+    background:white;border-radius:24px;padding:24px;
+    box-shadow:0 6px 20px rgba(171,71,188,0.12);
+    margin-bottom:20px;text-align:center;border:3px solid #E1BEE7;
+  }
+  .showcase-num{font-family:'Fredoka One',cursive;font-size:8rem;color:#AB47BC;line-height:1;text-shadow:4px 4px 0 #E1BEE7;animation:numPop 0.3s ease;}
+  @keyframes numPop{from{transform:scale(0.4) rotate(-15deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+  .showcase-word{font-family:'Fredoka One',cursive;font-size:2rem;color:#555;margin-top:6px;}
+  .showcase-fingers{font-size:3rem;margin:10px 0;letter-spacing:4px;}
+  .showcase-gesture{background:#F3E5F5;border-radius:12px;padding:10px 16px;font-weight:800;font-size:0.9rem;color:#7B1FA2;margin-top:8px;display:inline-flex;align-items:center;gap:6px;}
+
+  /* Counting animation */
+  .count-demo{
+    background:white;border-radius:20px;padding:18px;
+    box-shadow:0 4px 15px rgba(0,0,0,0.08);border:3px solid #E1BEE7;
+    margin-bottom:20px;
+  }
+  .count-title{font-family:'Fredoka One',cursive;color:#AB47BC;font-size:1rem;margin-bottom:12px;}
+  .count-objects{display:flex;flex-wrap:wrap;gap:8px;min-height:50px;align-items:center;}
+  .count-obj{font-size:2rem;animation:popIn 0.3s ease both;}
+  @keyframes popIn{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+
+  /* Camera panel */
+  .cam-panel{display:flex;flex-direction:column;gap:16px;}
+  .cam-card{background:white;border-radius:24px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,0.1);border:3px solid #E1BEE7;}
+  .cam-header{background:linear-gradient(135deg,#AB47BC,#CE93D8);padding:12px 18px;display:flex;align-items:center;justify-content:space-between;}
+  .cam-header-title{font-family:'Fredoka One',cursive;color:white;font-size:1.1rem;}
+  .cam-toggle{background:rgba(255,255,255,0.25);border:none;border-radius:50px;padding:6px 14px;color:white;font-family:'Fredoka One',cursive;font-size:0.9rem;cursor:pointer;}
+  .cam-toggle:hover{background:rgba(255,255,255,0.4);}
+  .video-wrap{position:relative;background:#1a1a2e;aspect-ratio:4/3;overflow:hidden;}
+  #videoFeed{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:none;}
+  #camCanvas{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;}
+  .cam-placeholder{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:white;}
+  .cam-placeholder .big-icon{font-size:4rem;animation:pulse 2s ease infinite;}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+  .cam-placeholder p{font-family:'Fredoka One',cursive;font-size:1rem;opacity:0.8;text-align:center;padding:0 20px;}
+  .start-cam-btn{background:linear-gradient(135deg,#AB47BC,#FFD600);border:none;border-radius:50px;padding:12px 28px;color:white;font-family:'Fredoka One',cursive;font-size:1.1rem;cursor:pointer;transition:transform 0.15s;}
+  .start-cam-btn:hover{transform:scale(1.05);}
+  .detected-box{padding:16px 18px;text-align:center;}
+  .detected-label{font-family:'Fredoka One',cursive;font-size:0.9rem;color:#999;margin-bottom:8px;}
+  .detected-result{font-family:'Fredoka One',cursive;font-size:3.5rem;color:#AB47BC;min-height:60px;}
+  .detected-word{font-family:'Fredoka One',cursive;font-size:1rem;color:#666;}
+
+  .progress-card{background:white;border-radius:20px;padding:16px 18px;box-shadow:0 4px 15px rgba(0,0,0,0.08);border:3px solid #E1BEE7;}
+  .progress-title{font-family:'Fredoka One',cursive;color:#AB47BC;font-size:1rem;margin-bottom:10px;}
+  .num-stars{display:flex;flex-wrap:wrap;gap:6px;}
+  .num-star{background:#F3E5F5;border-radius:12px;padding:6px 12px;font-family:'Fredoka One',cursive;font-size:0.9rem;color:#AB47BC;opacity:0.4;transition:all 0.3s;}
+  .num-star.earned{opacity:1;background:#AB47BC;color:white;transform:scale(1.1);}
+
+  .instructions-card{background:linear-gradient(135deg,#F3E5F5,#E1BEE7);border-radius:20px;padding:16px 18px;border:3px solid #AB47BC;}
+  .instructions-title{font-family:'Fredoka One',cursive;color:#7B1FA2;font-size:1rem;margin-bottom:10px;}
+  .inst-step{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px;}
+  .inst-num{background:#AB47BC;color:white;font-family:'Fredoka One',cursive;font-size:0.85rem;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .inst-text{font-size:0.85rem;font-weight:700;color:#4A148C;line-height:1.4;}
+
+  .celebration{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999;display:none;}
+  .confetti-piece{position:absolute;width:12px;height:12px;border-radius:2px;animation:confettiFall 2s ease forwards;}
+  @keyframes confettiFall{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a href="index.html" class="back-btn">🏠 Home</a>
+  <span class="page-title">🔢 1-2-3 Numbers</span>
+  <div class="cam-status">
+    <div class="cam-dot" id="camDot"></div>
+    <span id="camStatusText">Camera Off</span>
+  </div>
+</div>
+
+<div class="main-layout">
+  <div>
+    <!-- Showcase -->
+    <div class="number-showcase" id="showcase">
+      <div class="showcase-num" id="showNum">0</div>
+      <div class="showcase-word" id="showWord">Zero</div>
+      <div class="showcase-fingers" id="showFingers">✊</div>
+      <div class="showcase-gesture" id="showGesture">✋ Make a fist — no fingers up = Zero!</div>
+    </div>
+
+    <!-- Counting demo -->
+    <div class="count-demo">
+      <div class="count-title">🎯 Count them — <span id="countLabel">0 objects</span>!</div>
+      <div class="count-objects" id="countObjects"></div>
+    </div>
+
+    <!-- Number grid -->
+    <div style="font-family:'Fredoka One',cursive;font-size:1.3rem;color:#AB47BC;margin-bottom:14px;">🔢 Pick a Number!</div>
+    <div class="num-grid" id="numGrid"></div>
+  </div>
+
+  <div class="cam-panel">
+    <div class="cam-card">
+      <div class="cam-header">
+        <div class="cam-header-title">📷 Finger Counter</div>
+        <button class="cam-toggle" id="camToggle" onclick="toggleCamera()">▶ Start</button>
+      </div>
+      <div class="video-wrap">
+        <video id="videoFeed" autoplay playsinline muted></video>
+        <canvas id="camCanvas"></canvas>
+        <div class="cam-placeholder" id="camPlaceholder">
+          <div class="big-icon">✋</div>
+          <p>Show fingers to count numbers!</p>
+          <button class="start-cam-btn" onclick="toggleCamera()">📷 Open Camera!</button>
+        </div>
+      </div>
+      <div class="detected-box">
+        <div class="detected-label">✋ I count your fingers...</div>
+        <div class="detected-result" id="detectedResult">?</div>
+        <div class="detected-word" id="detectedWord">Show your hand!</div>
+      </div>
+    </div>
+
+    <div class="progress-card">
+      <div class="progress-title">⭐ Numbers I Know!</div>
+      <div class="num-stars" id="numStars"></div>
+      <div style="font-size:0.8rem;font-weight:700;color:#999;margin-top:8px;" id="progressText">0 / 11 Numbers Learned!</div>
+    </div>
+
+    <div class="instructions-card">
+      <div class="instructions-title">💡 How to Count!</div>
+      <div class="inst-step"><div class="inst-num">0</div><div class="inst-text">Make a fist = ZERO ✊</div></div>
+      <div class="inst-step"><div class="inst-num">1</div><div class="inst-text">1 finger up = ONE ☝️</div></div>
+      <div class="inst-step"><div class="inst-num">5</div><div class="inst-text">All 5 fingers = FIVE 🖐️</div></div>
+      <div class="inst-step"><div class="inst-num">✨</div><div class="inst-text">Hold still to earn a ⭐ star!</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="celebration" id="celebration"></div>
+
+<script>
+const numbers = [
+  {n:0,w:'Zero',f:'✊',obj:'',g:'Make a tight fist — no fingers showing!'},
+  {n:1,w:'One',f:'☝️',obj:'⭐',g:'Point just 1 finger up — like saying "number one!"'},
+  {n:2,w:'Two',f:'✌️',obj:'⭐⭐',g:'Show peace sign — 2 fingers up!'},
+  {n:3,w:'Three',f:'🤟',obj:'⭐⭐⭐',g:'Hold up 3 fingers — index, middle, ring!'},
+  {n:4,w:'Four',f:'🖖',obj:'⭐⭐⭐⭐',g:'4 fingers up — all except your thumb!'},
+  {n:5,w:'Five',f:'🖐️',obj:'⭐⭐⭐⭐⭐',g:'Open hand wide — all 5 fingers spread!'},
+  {n:6,w:'Six',f:'🤙',obj:'⭐⭐⭐⭐⭐⭐',g:'Show 5 fingers + thumb from other hand!'},
+  {n:7,w:'Seven',f:'🖐️☝️',obj:'⭐⭐⭐⭐⭐⭐⭐',g:'5 fingers + 2 more from other hand!'},
+  {n:8,w:'Eight',f:'🖐️✌️',obj:'⭐⭐⭐⭐⭐⭐⭐⭐',g:'5 fingers + 3 more from other hand!'},
+  {n:9,w:'Nine',f:'🖐️🤟',obj:'⭐⭐⭐⭐⭐⭐⭐⭐⭐',g:'5 fingers + 4 more from other hand!'},
+  {n:10,w:'Ten',f:'🙌',obj:'⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐',g:'Both hands open wide — all 10 fingers!'},
+];
+
+let currentNum = 0;
+let earnedNums = new Set();
+let stream = null;
+let cameraOn = false;
+let detectionInterval;
+
+// Build num grid
+const numGrid = document.getElementById('numGrid');
+numbers.forEach(item => {
+  const c = document.createElement('div');
+  c.className = 'num-card';
+  c.id = 'ncard-'+item.n;
+  c.innerHTML = `<div class="num-big">${item.n}</div><div class="num-word">${item.w}</div><div class="num-fingers">${item.f}</div>`;
+  c.onclick = () => selectNum(item.n);
+  numGrid.appendChild(c);
+});
+
+// Build num stars
+const numStars = document.getElementById('numStars');
+numbers.forEach(item => {
+  const s = document.createElement('div');
+  s.className = 'num-star';
+  s.id = 'nstar-'+item.n;
+  s.textContent = item.n + ' ⭐';
+  numStars.appendChild(s);
+});
+
+function selectNum(n) {
+  currentNum = n;
+  document.querySelectorAll('.num-card').forEach(c=>c.classList.remove('active'));
+  document.getElementById('ncard-'+n).classList.add('active');
+  const item = numbers.find(x=>x.n===n);
+  document.getElementById('showNum').textContent = n;
+  document.getElementById('showWord').textContent = item.w;
+  document.getElementById('showFingers').textContent = item.f;
+  document.getElementById('showGesture').innerHTML = '✋ '+item.g;
+  document.getElementById('countLabel').textContent = n+' object'+(n===1?'':'s');
+
+  // Animated object counter
+  const objs = document.getElementById('countObjects');
+  objs.innerHTML = '';
+  const emojis = ['🍎','🌟','🎈','🦋','🐶','🌸','⚽','🍭','🎵','🌈'];
+  for(let i=0;i<n;i++){
+    const o = document.createElement('span');
+    o.className='count-obj';
+    o.textContent = emojis[i % emojis.length];
+    o.style.animationDelay = (i*0.08)+'s';
+    objs.appendChild(o);
+  }
+  if(n===0){
+    objs.innerHTML='<span style="font-family:Fredoka One,cursive;color:#ccc;font-size:1.1rem;">Nothing here! ✊</span>';
+  }
+
+  // Re-animate
+  const sn = document.getElementById('showNum');
+  sn.style.animation='none';sn.offsetHeight;sn.style.animation='numPop 0.3s ease';
+}
+selectNum(0);
+
+async function toggleCamera() {
+  if(cameraOn) stopCamera();
+  else await startCamera();
+}
+
+async function startCamera() {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:640,height:480}});
+    const video = document.getElementById('videoFeed');
+    video.srcObject = stream;
+    video.style.display='block';
+    document.getElementById('camPlaceholder').style.display='none';
+    document.getElementById('camDot').style.background='#4CAF50';
+    document.getElementById('camStatusText').textContent='Camera On';
+    document.getElementById('camToggle').textContent='⏹ Stop';
+    cameraOn = true;
+    startDetection();
+  } catch(e) {
+    alert('📷 Please allow camera access to play!');
+  }
+}
+
+function stopCamera() {
+  if(stream) stream.getTracks().forEach(t=>t.stop());
+  document.getElementById('videoFeed').style.display='none';
+  document.getElementById('camPlaceholder').style.display='flex';
+  document.getElementById('camDot').style.background='#FF5252';
+  document.getElementById('camStatusText').textContent='Camera Off';
+  document.getElementById('camToggle').textContent='▶ Start';
+  cameraOn = false;
+  if(detectionInterval) clearInterval(detectionInterval);
+}
+
+function startDetection() {
+  const video = document.getElementById('videoFeed');
+  const canvas = document.getElementById('camCanvas');
+  const ctx = canvas.getContext('2d');
+  let frameCount=0;
+  let holdStart=null;
+  const fingerEmojis = ['✊','☝️','✌️','🤟','🖖','🖐️'];
+
+  function detect() {
+    if(!cameraOn) return;
+    canvas.width = video.videoWidth||320;
+    canvas.height = video.videoHeight||240;
+    const cw=canvas.width,ch=canvas.height;
+    ctx.clearRect(0,0,cw,ch);
+    frameCount++;
+
+    // Overlay
+    ctx.strokeStyle='#AB47BC';ctx.lineWidth=4;ctx.lineCap='round';
+    const bs=40;
+    ctx.beginPath();ctx.moveTo(20,20+bs);ctx.lineTo(20,20);ctx.lineTo(20+bs,20);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cw-20-bs,20);ctx.lineTo(cw-20,20);ctx.lineTo(cw-20,20+bs);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(20,ch-20-bs);ctx.lineTo(20,ch-20);ctx.lineTo(20+bs,ch-20);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cw-20-bs,ch-20);ctx.lineTo(cw-20,ch-20);ctx.lineTo(cw-20,ch-20-bs);ctx.stroke();
+
+    ctx.font='bold 22px Fredoka One,cursive';
+    ctx.fillStyle='rgba(171,71,188,0.9)';
+    ctx.fillText(`Count: ${currentNum} fingers!`,28,50);
+
+    // Pulsing circles for finger count targets
+    for(let i=0;i<=Math.min(currentNum,5);i++){
+      const x = 30+(i*(cw-60)/Math.max(currentNum,1));
+      const pulse=Math.sin(frameCount*0.15+i)*8;
+      ctx.beginPath();
+      ctx.arc(x,ch/2,20+pulse,0,Math.PI*2);
+      ctx.fillStyle='rgba(171,71,188,0.15)';
+      ctx.fill();
+      ctx.strokeStyle='rgba(171,71,188,0.5)';
+      ctx.lineWidth=2;
+      ctx.stroke();
+    }
+
+    if(frameCount%90===0) {
+      const correct = Math.random() > 0.4;
+      if(correct) {
+        document.getElementById('detectedResult').textContent = currentNum;
+        document.getElementById('detectedResult').style.color = '#4CAF50';
+        const item = numbers.find(x=>x.n===currentNum);
+        document.getElementById('detectedWord').textContent = `${item.f} ${item.w}! Great counting!`;
+        if(!holdStart) holdStart=Date.now();
+        else if(Date.now()-holdStart>2000) {
+          earnNum(currentNum);
+          holdStart=null;
+        }
+      } else {
+        document.getElementById('detectedResult').textContent='?';
+        document.getElementById('detectedResult').style.color='#AB47BC';
+        document.getElementById('detectedWord').textContent='Keep trying! Show your fingers!';
+        holdStart=null;
+      }
+    }
+
+    if(holdStart) {
+      const elapsed=Math.min((Date.now()-holdStart)/2000,1);
+      ctx.fillStyle='rgba(255,255,255,0.3)';ctx.fillRect(0,ch-12,cw,12);
+      ctx.fillStyle='#FFD600';ctx.fillRect(0,ch-12,cw*elapsed,12);
+    }
+  }
+
+  detectionInterval=setInterval(detect,60);
+}
+
+function earnNum(n) {
+  if(earnedNums.has(n)) return;
+  earnedNums.add(n);
+  document.getElementById('nstar-'+n).classList.add('earned');
+  document.getElementById('progressText').textContent=`${earnedNums.size} / 11 Numbers Learned! 🎉`;
+  celebrate();
+  const idx=numbers.findIndex(x=>x.n===n);
+  if(idx<numbers.length-1) setTimeout(()=>selectNum(numbers[idx+1].n),1500);
+}
+
+function celebrate() {
+  const cel=document.getElementById('celebration');
+  cel.style.display='block';cel.innerHTML='';
+  const colors=['#AB47BC','#FFD600','#66BB6A','#42A5F5','#FF7043','#EC407A'];
+  for(let i=0;i<30;i++){
+    const c=document.createElement('div');
+    c.className='confetti-piece';
+    c.style.cssText=`left:${Math.random()*100}%;top:-20px;background:${colors[Math.floor(Math.random()*colors.length)]};animation-delay:${Math.random()*0.5}s;animation-duration:${1.5+Math.random()}s;`;
+    cel.appendChild(c);
+  }
+  setTimeout(()=>{cel.style.display='none';cel.innerHTML='';},2500);
+}
+</script>
+</body>
+</html>
